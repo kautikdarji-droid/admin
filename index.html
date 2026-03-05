@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin 🔐</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --rose: #e8547a;
+      --rose-deep: #c0305a;
+      --dark: #1a0f15;
+      --card-bg: #1e1218;
+      --border: rgba(232,84,122,0.2);
+      --gold: #d4a84b;
+    }
+    body {
+      min-height: 100vh;
+      background: var(--dark);
+      font-family: 'Lato', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: radial-gradient(ellipse at 20% 50%, rgba(192,48,90,0.08) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 20%, rgba(212,168,75,0.05) 0%, transparent 50%);
+    }
+
+    /* LOGIN */
+    .login-wrap { text-align: center; animation: fadeUp 0.8s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+    .lock-icon { font-size: 52px; display: block; margin-bottom: 16px; }
+    .login-wrap h1 {
+      font-family: 'Playfair Display', serif;
+      color: white;
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+    .login-wrap p { color: rgba(255,255,255,0.4); font-size: 14px; margin-bottom: 32px; }
+
+    .input-wrap { position: relative; margin-bottom: 16px; }
+    .input-wrap input {
+      width: 300px;
+      padding: 14px 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      color: white;
+      font-size: 16px;
+      font-family: 'Lato', sans-serif;
+      text-align: center;
+      letter-spacing: 4px;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .input-wrap input:focus { border-color: var(--rose); }
+    .input-wrap input::placeholder { letter-spacing: 1px; color: rgba(255,255,255,0.2); }
+
+    .btn-login {
+      width: 300px;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+      border: none;
+      border-radius: 50px;
+      color: white;
+      font-size: 16px;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(192,48,90,0.4);
+      transition: transform 0.18s;
+    }
+    .btn-login:hover { transform: scale(1.04); }
+
+    .error-msg { color: #ff6b9d; font-size: 13px; margin-top: 12px; min-height: 18px; }
+
+    /* DASHBOARD */
+    .dashboard { display: none; width: 92%; max-width: 480px; animation: fadeUp 0.8s cubic-bezier(.22,1,.36,1) both; }
+
+    .dash-header { text-align: center; margin-bottom: 32px; }
+    .dash-header .crown { font-size: 40px; display: block; margin-bottom: 10px; }
+    .dash-header h1 { font-family:'Playfair Display',serif; color:white; font-size:1.6rem; }
+    .dash-header p { color:rgba(255,255,255,0.35); font-size:13px; margin-top:4px; }
+
+    .result-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 32px;
+      text-align: center;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .result-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--rose), transparent);
+    }
+
+    .waiting-state .wait-emoji { font-size: 56px; display: block; margin-bottom: 14px; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+    .waiting-state h2 { font-family:'Playfair Display',serif; color:white; font-size:1.4rem; margin-bottom:8px; }
+    .waiting-state p { color:rgba(255,255,255,0.4); font-size:14px; line-height:1.7; }
+
+    .yes-state .ans-emoji { font-size: 64px; display:block; margin-bottom:14px; animation: pop 0.5s cubic-bezier(.34,1.56,.64,1) both; }
+    @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+    .yes-state h2 { font-family:'Playfair Display',serif; color:#ff6b9d; font-size:1.8rem; margin-bottom:10px; }
+    .yes-state p { color:rgba(255,255,255,0.6); font-size:14px; line-height:1.7; }
+
+    .no-state .ans-emoji { font-size:64px; display:block; margin-bottom:14px; }
+    .no-state h2 { font-family:'Playfair Display',serif; color:#f48fb1; font-size:1.5rem; margin-bottom:10px; }
+    .no-state p { color:rgba(255,255,255,0.5); font-size:14px; line-height:1.7; }
+
+    .meta-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 18px 24px;
+      margin-bottom: 12px;
+    }
+    .meta-row { display:flex; justify-content:space-between; align-items:center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .meta-row:last-child { border-bottom: none; }
+    .meta-label { color: rgba(255,255,255,0.3); font-size:13px; }
+    .meta-value { color: white; font-size:13px; font-weight:600; }
+
+    .btn-refresh {
+      width: 100%;
+      padding: 13px;
+      background: rgba(232,84,122,0.12);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      color: var(--rose);
+      font-size: 14px;
+      font-family:'Lato',sans-serif;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 4px;
+    }
+    .btn-refresh:hover { background: rgba(232,84,122,0.2); }
+
+    .live-dot { display:inline-block; width:7px; height:7px; background:#4caf50; border-radius:50%; margin-right:6px; animation: blink 1.5s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    .logout-btn {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.2);
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 16px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+      text-decoration: underline;
+    }
+    .logout-btn:hover { color: rgba(255,255,255,0.5); }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-wrap" id="loginScreen">
+  <span class="lock-icon">🔐</span>
+  <h1>Admin Access</h1>
+  <p>Enter password to see Shreya's answer</p>
+  <div class="input-wrap">
+    <input type="password" id="passInput" placeholder="Enter password" onkeydown="if(event.key==='Enter')checkPass()"/>
+  </div>
+  <button class="btn-login" onclick="checkPass()">View Result →</button>
+  <div class="error-msg" id="errMsg"></div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+  <div class="dash-header">
+    <span class="crown">👑</span>
+    <h1>Shreya's Answer</h1>
+    <p><span class="live-dot"></span>Live from Firebase</p>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="waiting-state" id="waitingState">
+      <span class="wait-emoji">⏳</span>
+      <h2>Waiting for Shreya…</h2>
+      <p>She hasn't answered yet.<br/>Share the proposal page and check back soon! 💕</p>
+    </div>
+    <div class="yes-state" id="yesState" style="display:none">
+      <span class="ans-emoji">🎉💖</span>
+      <h2>She said YES!</h2>
+      <p>Congratulations! Shreya said yes!<br/>Your love story just began. 🌹😍</p>
+    </div>
+    <div class="no-state" id="noState" style="display:none">
+      <span class="ans-emoji">🧸💔</span>
+      <h2>Not yet…</h2>
+      <p>She said no for now — but keep trying!<br/>The page is still working its magic. 🌸</p>
+    </div>
+  </div>
+
+  <div class="meta-card" id="metaCard" style="display:none">
+    <div class="meta-row">
+      <span class="meta-label">Answer</span>
+      <span class="meta-value" id="metaAnswer">—</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-label">Times she pressed No</span>
+      <span class="meta-value" id="metaTries">—</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-label">Answered at</span>
+      <span class="meta-value" id="metaTime">—</span>
+    </div>
+  </div>
+
+  <button class="btn-refresh" onclick="fetchResult()">🔄 Refresh</button>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBpSaB3A3fZnMX-s1I2LiS1s5A5qPJNS5g",
+    authDomain: "kautik-18.firebaseapp.com",
+    databaseURL: "https://kautik-18-default-rtdb.firebaseio.com",
+    projectId: "kautik-18",
+    storageBucket: "kautik-18.firebasestorage.app",
+    messagingSenderId: "631432719409",
+    appId: "1:631432719409:web:2416f64e27e394ce4b7910",
+    measurementId: "G-X7XFX26EKD"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  window.fetchResult = async function() {
+    try {
+      const snap = await get(ref(db, 'proposal/answer'));
+      if (!snap.exists()) {
+        document.getElementById('waitingState').style.display = 'block';
+        document.getElementById('yesState').style.display = 'none';
+        document.getElementById('noState').style.display = 'none';
+        document.getElementById('metaCard').style.display = 'none';
+        return;
+      }
+      const data = snap.val();
+      document.getElementById('metaCard').style.display = 'block';
+      document.getElementById('metaAnswer').textContent = data.answer;
+      document.getElementById('metaTries').textContent = data.tries ?? 0;
+      document.getElementById('metaTime').textContent = data.timestamp ?? '—';
+
+      if (data.answer && data.answer.includes('YES')) {
+        document.getElementById('waitingState').style.display = 'none';
+        document.getElementById('yesState').style.display = 'block';
+        document.getElementById('noState').style.display = 'none';
+        launchAdminConfetti();
+      } else {
+        document.getElementById('waitingState').style.display = 'none';
+        document.getElementById('yesState').style.display = 'none';
+        document.getElementById('noState').style.display = 'block';
+      }
+    } catch(e) {
+      console.error(e);
+    }
+  };
+</script>
+
+<script>
+  const ADMIN_PASSWORD = 'kautik2024';
+
+  function checkPass() {
+    const val = document.getElementById('passInput').value;
+    if (val === ADMIN_PASSWORD) {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      window.fetchResult();
+    } else {
+      document.getElementById('errMsg').textContent = '❌ Wrong password. Try again!';
+      document.getElementById('passInput').value = '';
+      setTimeout(()=>document.getElementById('errMsg').textContent='', 2500);
+    }
+  }
+
+  function logout() {
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'block';
+    document.getElementById('passInput').value = '';
+  }
+
+  function launchAdminConfetti() {
+    const cols = ['#e8547a','#f48fb1','#d4a84b','#80cbc4','#fff176'];
+    for(let i=0;i<80;i++){
+      const c = document.createElement('div');
+      c.style.cssText=`position:fixed;left:${Math.random()*100}vw;top:-20px;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>0.5?'50%':'2px'};animation:confFall ${2+Math.random()*2}s ease-in ${Math.random()*1.5}s forwards;pointer-events:none;z-index:999;`;
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(), 5000);
+    }
+  }
+
+  const style = document.createElement('style');
+  style.textContent = `@keyframes confFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(800deg);opacity:0}}`;
+  document.head.appendChild(style);
+</script>
+</body>
+</html>
